@@ -218,8 +218,9 @@ class Sokuja : MainAPI() {
             ?.replace(Regex("\\s*Subtitle Indonesia.*", RegexOption.IGNORE_CASE), "")
             ?.trim() ?: "Anime"
 
+        val fallbackImg = doc.selectFirst("img.object-cover, div[class*='aspect-'] img, img[alt]")
         val poster = doc.selectFirst("meta[property=og:image]")?.attr("content")?.ifBlank { null }
-            ?: doc.selectFirst("img.object-cover, div[class*='aspect-'] img, img[alt]")?.let { img -> extractPoster(img) }
+            ?: if (fallbackImg != null) extractPoster(fallbackImg) else null
         val description = doc.selectFirst("div.rounded-xl p, p.synopsis")?.text()?.trim()
             ?: doc.selectFirst("meta[name=description]")?.attr("content")
 
