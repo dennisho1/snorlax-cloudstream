@@ -153,7 +153,7 @@ class MovieBox : MainAPI() {
         val items = toSubjectList(raw)
             .mapNotNull { toSearchResponseFromSubject(it) }
             .distinctBy { it.url }
-        val pager = (tryParseJson>(raw)?.get("data") as? Map<*, *>)
+        val pager = (tryParseJson<Map<String, Any?>>(raw)?.get("data") as? Map<*, *>)
             ?.get("pager") as? Map<*, *>
         val hasNext = (pager?.get("hasMore") as? Boolean) ?: items.isNotEmpty()
         newSearchResponseList(items, hasNext && items.isNotEmpty())
@@ -211,7 +211,7 @@ class MovieBox : MainAPI() {
         )
         val resp = app.get("$apiBase/wefeed-h5api-bff/home?host=themoviebox.org", headers = headers, referer = "$mainUrl/")
         val xUser = resp.headers["x-user"] ?: ""
-        val token = tryParseJson>(xUser)?.get("token")?.toString()
+        val token = tryParseJson<Map<String, Any?>>(xUser)?.get("token")?.toString()
         if (!token.isNullOrBlank()) {
             bearerToken = token
         }
@@ -250,8 +250,8 @@ class MovieBox : MainAPI() {
         else -> null
     }
 
-    private fun toSubjectList(raw: String): List> {
-        val root = tryParseJson>(raw) ?: return emptyList()
+    private fun toSubjectList(raw: String): List<Map<String, Any?>> {
+        val root = tryParseJson<Map<String, Any?>>(raw) ?: return emptyList()
         val data = root["data"] as? Map<*, *> ?: return emptyList()
         val list = (data["subjectList"] ?: data["items"]) as? List<*> ?: return emptyList()
         return list.mapNotNull { it as? Map<String, Any?> }
@@ -310,7 +310,7 @@ class MovieBox : MainAPI() {
                 "Authorization" to "Bearer $token",
                 "X-Request-Lang" to "en"
             )
-            val allItems = mutableListOf>()
+            val allItems = mutableListOf<Map<String, Any?>>()
             var page = 1
             val maxPages = 10
             var hasMore = true
@@ -318,7 +318,7 @@ class MovieBox : MainAPI() {
             while (page <= maxPages && hasMore) {
                 val body = """{"keyword":"$query","page":$page,"perPage":28,"subjectType":0}"""
                 val raw = app.post("$apiBase/wefeed-h5api-bff/subject/search", json = JsonAsString(body), headers = headers, referer = "$mainUrl/").text ?: ""
-                val root = tryParseJson>(raw)
+                val root = tryParseJson<Map<String, Any?>>(raw)
                 val data = root?.get("data") as? Map<*, *> ?: break
                 val pager = data["pager"] as? Map<*, *>
                 hasMore = pager?.get("hasMore") as? Boolean ?: false
@@ -350,7 +350,7 @@ class MovieBox : MainAPI() {
     private suspend fun fetchDetailData(detailPath: String): Map<*, *>? {
         try {
             val raw = apiGetWithToken("/wefeed-h5api-bff/detail?detailPath=$detailPath")
-            val data = tryParseJson>(raw)?.get("data") as? Map<*, *>
+            val data = tryParseJson<Map<String, Any?>>(raw)?.get("data") as? Map<*, *>
             if (data != null && data["subject"] is Map<*, *>) return data
         } catch (_: Exception) {}
 
@@ -359,7 +359,7 @@ class MovieBox : MainAPI() {
                 "$playApiBase/wefeed-h5-bff/web/subject/detail?detailPath=$detailPath",
                 headers = baseHeaders + mapOf("Referer" to "https://123movienow.cc/")
             ).text
-            val fallbackData = tryParseJson>(fallbackRaw)?.get("data") as? Map<*, *>
+            val fallbackData = tryParseJson<Map<String, Any?>>(fallbackRaw)?.get("data") as? Map<*, *>
             if (fallbackData != null && fallbackData["subject"] is Map<*, *>) fallbackData else null
         } catch (_: Exception) {
             null
@@ -504,7 +504,7 @@ class MovieBox : MainAPI() {
                     continue
                 }
 
-                val playRoot = tryParseJson>(playRaw) ?: continue
+                val playRoot = tryParseJson<Map<String, Any?>>(playRaw) ?: continue
                 val playData = playRoot["data"] as? Map<*, *> ?: continue
                 val hasResource = playData["hasResource"] as? Boolean ?: false
                 if (!hasResource) continue
@@ -545,7 +545,7 @@ class MovieBox : MainAPI() {
                             "$playApiBase/wefeed-h5-bff/web/subject/caption?format=MP4&id=$captionStreamId&subjectId=$dubId&detail_path=$detailPath",
                             headers = headers
                         ).text
-                        val capRoot = tryParseJson>(capRaw)
+                        val capRoot = tryParseJson<Map<String, Any?>>(capRaw)
                         val capData = capRoot?.get("data") as? Map<*, *>
                         val captions = capData?.get("captions") as? List<*>
                         captions?.forEach { cap ->
