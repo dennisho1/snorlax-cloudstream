@@ -199,7 +199,7 @@ class MovieBox : MainAPI() {
             "X-Request-Lang" to "en",
             "X-Client-Token" to clientTimeToken()
         )
-        return app.post("$apiBase$path", json = JsonAsString(data), headers = headers, referer = "$mainUrl/").text ?: ""
+        return app.post("$apiBase$path", json = JsonAsString(data), headers = headers, referer = "$mainUrl/").text
     }
 
     private suspend fun getBearerToken(): String {
@@ -254,7 +254,9 @@ class MovieBox : MainAPI() {
         val root = tryParseJson<Map<String, Any?>>(raw) ?: return emptyList()
         val data = root["data"] as? Map<*, *> ?: return emptyList()
         val list = (data["subjectList"] ?: data["items"]) as? List<*> ?: return emptyList()
-        return list.mapNotNull { it as? Map<String, Any?> }
+        return list.mapNotNull { item ->
+            (item as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+        }
     }
 
     private fun toSearchResponseFromSubject(s: Map<String, Any?>): SearchResponse? {
@@ -317,14 +319,16 @@ class MovieBox : MainAPI() {
 
             while (page <= maxPages && hasMore) {
                 val body = """{"keyword":"$query","page":$page,"perPage":28,"subjectType":0}"""
-                val raw = app.post("$apiBase/wefeed-h5api-bff/subject/search", json = JsonAsString(body), headers = headers, referer = "$mainUrl/").text ?: ""
+                val raw = app.post("$apiBase/wefeed-h5api-bff/subject/search", json = JsonAsString(body), headers = headers, referer = "$mainUrl/").text
                 val root = tryParseJson<Map<String, Any?>>(raw)
                 val data = root?.get("data") as? Map<*, *> ?: break
                 val pager = data["pager"] as? Map<*, *>
                 hasMore = pager?.get("hasMore") as? Boolean ?: false
                 val items = data["items"] as? List<*> ?: emptyList<Any>()
                 if (items.isEmpty()) break
-                allItems.addAll(items.mapNotNull { it as? Map<String, Any?> })
+                allItems.addAll(items.mapNotNull { item ->
+                    (item as? Map<*, *>)?.entries?.associate { it.key.toString() to it.value }
+                })
                 page++
             }
 
@@ -553,7 +557,7 @@ class MovieBox : MainAPI() {
                             val capUrl = capMap["url"]?.toString()?.takeIf { it.isNotBlank() } ?: return@forEach
                             val capLang = capMap["lanName"]?.toString() ?: capMap["lan"]?.toString() ?: "Unknown"
                             if (seenSubs.add(capUrl)) {
-                                subtitleCallback(SubtitleFile(capLang, capUrl))
+                                subtitleCallback(newSubtitleFile(capLang, capUrl))
                             }
                         }
                     } catch (_: Exception) {}

@@ -45,9 +45,9 @@ class Sokuja : MainAPI() {
     }
 
     private fun extractPoster(element: Element): String? {
-        val src = element.selectFirst("img")?.let { img ->
-            img.attr("src").ifBlank { img.attr("data-src") }.ifBlank { img.attr("srcSet").split(" ").firstOrNull() }
-        } ?: return null
+        val img = element.selectFirst("img") ?: return null
+        val src = img.attr("src").ifBlank { img.attr("data-src") }.ifBlank { img.attr("srcSet").split(" ").firstOrNull() }
+            ?: return null
 
         val encoded = Regex("""[?&]url=([^&]+)""").find(src)?.groupValues?.getOrNull(1)
         return if (encoded != null) {
@@ -219,7 +219,7 @@ class Sokuja : MainAPI() {
             ?.trim() ?: "Anime"
 
         val poster = doc.selectFirst("meta[property=og:image]")?.attr("content")?.ifBlank { null }
-            ?: doc.selectFirst("img.object-cover, div[class*='aspect-'] img, img[alt]")?.let { extractPoster(it) }
+            ?: doc.selectFirst("img.object-cover, div[class*='aspect-'] img, img[alt]")?.let { img -> extractPoster(img) }
         val description = doc.selectFirst("div.rounded-xl p, p.synopsis")?.text()?.trim()
             ?: doc.selectFirst("meta[name=description]")?.attr("content")
 
