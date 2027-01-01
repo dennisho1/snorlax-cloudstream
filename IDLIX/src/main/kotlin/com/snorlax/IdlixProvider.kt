@@ -50,8 +50,8 @@ class IdlixProvider : MainAPI() {
      * Format: slug to (label to queryFilter)
      */
     private val catalogues = listOf(
-        "trending-24h" to ("Trending 24h" to "path=api/trending/top&limit=15&period=24h"),
-        "trending-id-24h" to ("Trending Indonesia" to "path=api/trending/top&limit=15&period=24h&country=ID"),
+        "trending-24h" to ("Trending Now" to "path=api/trending/top&limit=15&period=24h&contentType=mixed"),
+        "trending-id-24h" to ("Trending in Indonesia" to "path=api/trending/top&limit=15&period=24h&contentType=mixed&country=ID"),
         "anime" to ("Anime" to "genre=animation&country=JP&language=ja"),
         "korean-drama" to ("Korean Drama" to "genre=drama&country=KR&language=ko"),
         "chinese-drama" to ("Chinese Drama" to "genre=drama&country=CN&language=zh"),
