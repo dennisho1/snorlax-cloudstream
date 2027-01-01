@@ -1,0 +1,8 @@
+{
+    "name": "Snorlax CloudStream",
+    "description": "CloudStream 3 extensions untuk situs streaming Indonesia",
+    "manifestVersion": 1,
+    "pluginLists": [
+        "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/builds/plugins.json"
+    ]
+}
