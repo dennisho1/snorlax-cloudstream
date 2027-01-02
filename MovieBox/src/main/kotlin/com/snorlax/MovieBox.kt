@@ -154,6 +154,42 @@ class MovieBox : MainAPI() {
         "Original Audio" to "Original Audio",
     )
 
+    private val shortTvKeywords = listOf(
+        "CEO" to "CEO",
+        "Sweet Love" to "Sweet Love",
+        "Hidden Identity" to "Hidden Identity",
+        "Weak to Strong" to "Weak to Strong",
+        "Revenge" to "Revenge",
+        "Strong Woman" to "Strong Woman",
+        "Cut Babies" to "Cut Babies",
+        "Abusive Love" to "Abusive Love",
+        "Love After Marriage" to "Love After Marriage",
+        "Werewolf&Vampire" to "Werewolf&Vampire",
+    )
+
+    private val shortTvGenres = listOf(
+        "Modern" to "Modern",
+        "Time Travelling" to "Time Travelling",
+        "Era" to "Era",
+        "Fantasy" to "Fantasy",
+        "Family" to "Family",
+        "Suspense" to "Suspense",
+    )
+
+    private val shortTvCountries = listOf(
+        "Asia" to "Asia",
+        "United States" to "United States",
+    )
+
+    private val shortTvLanguages = listOf(
+        "Original Audio" to "Original Audio",
+        "Indonesian dub" to "Indonesian dub",
+        "English dub" to "English dub",
+        "Female" to "Female",
+        "Male" to "Male",
+        "Gender" to "Gender",
+    )
+
     /**
      * Kontrak kategori untuk aplikasi klien yang mendukung `cs3engine.categories`
      * (seperti SkyStream Dev / StreamLah), menghasilkan baris pill "Kategori" di atas beranda.
@@ -229,6 +265,40 @@ class MovieBox : MainAPI() {
                 )
                 .put("sorts", buildOptions(filterSorts))
         )
+        categories.put(
+            JSONObject()
+                .put("id", "short-tv")
+                .put("name", "Short TV")
+                .put(
+                    "filters",
+                    JSONArray()
+                        .put(
+                            JSONObject()
+                                .put("key", "tag")
+                                .put("name", "Keyword")
+                                .put("options", buildOptions(shortTvKeywords))
+                        )
+                        .put(
+                            JSONObject()
+                                .put("key", "genre")
+                                .put("name", "Genre")
+                                .put("options", buildOptions(shortTvGenres))
+                        )
+                        .put(
+                            JSONObject()
+                                .put("key", "country")
+                                .put("name", "Country")
+                                .put("options", buildOptions(shortTvCountries))
+                        )
+                        .put(
+                            JSONObject()
+                                .put("key", "classify")
+                                .put("name", "Language")
+                                .put("options", buildOptions(shortTvLanguages))
+                        )
+                )
+                .put("sorts", buildOptions(filterSorts))
+        )
         return categories.toString()
     }
 
@@ -266,6 +336,15 @@ class MovieBox : MainAPI() {
                 val year = chosen["year"]?.takeIf { y -> filterYears.any { it.first == y } } ?: "All"
                 val classify = chosen["classify"]?.takeIf { l -> animeLanguages.any { it.first == l } } ?: "All"
                 val body = """{"channelId":1006,"classify":"$classify","country":"$country","genre":"All","sort":"$sort","year":"$year","payType":"All","page":$currentPage,"perPage":24}"""
+                apiPost("/wefeed-h5api-bff/subject/filter", body)
+            }
+            "short-tv" -> {
+                val sort = chosen["sort"]?.takeIf { s -> filterSorts.any { it.first == s } } ?: "Latest"
+                val tag = chosen["tag"]?.takeIf { t -> shortTvKeywords.any { it.first == t } } ?: "All"
+                val genre = chosen["genre"]?.takeIf { g -> shortTvGenres.any { it.first == g } } ?: "All"
+                val country = chosen["country"]?.takeIf { c -> shortTvCountries.any { it.first == c } } ?: "All"
+                val classify = chosen["classify"]?.takeIf { l -> shortTvLanguages.any { it.first == l } } ?: "All"
+                val body = """{"channelId":"7","classify":"$classify","country":"$country","genre":"$genre","tag":"$tag","sort":"$sort","page":$currentPage,"perPage":24}"""
                 apiPost("/wefeed-h5api-bff/subject/filter", body)
             }
             else -> throw ErrorLoadingException("Kategori tidak ditemukan: $categoryId")
