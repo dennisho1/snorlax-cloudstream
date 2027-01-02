@@ -46,13 +46,13 @@ class IdlixProvider : MainAPI() {
     private val mapper = ObjectMapper()
 
     /**
-     * Katalog halaman (/anime, /korean-drama, ...) sebagai filter /api/browse atau endpoint path=.
+     * Katalog halaman (/anime, /korean-drama, ...) sebagai filter /api/browse atau /api/trending/top.
      * Format: slug to (label to queryFilter)
      */
     private val catalogues = listOf(
-        "trending-24h" to ("Trending Now" to "path=api/trending/top&limit=15&period=24h&contentType=mixed"),
-        "trending-movies-24h" to ("Trending in Movies" to "path=api/trending/top&limit=15&period=24h&contentType=movie"),
-        "trending-series-24h" to ("Trending in TV Series" to "path=api/trending/top&limit=15&period=24h&contentType=tv_series"),
+        "trending-24h" to ("Trending Now" to "limit=15&period=24h&contentType=mixed"),
+        "trending-movies-24h" to ("Trending in Movies" to "limit=15&period=24h&contentType=movie"),
+        "trending-series-24h" to ("Trending in TV Series" to "limit=15&period=24h&contentType=tv_series"),
         "anime" to ("Anime" to "genre=animation&country=JP&language=ja"),
         "korean-drama" to ("Korean Drama" to "genre=drama&country=KR&language=ko"),
         "chinese-drama" to ("Chinese Drama" to "genre=drama&country=CN&language=zh"),
@@ -115,7 +115,7 @@ class IdlixProvider : MainAPI() {
         catalogues.forEach { (slug, v) ->
             val filter = v.second
             val dataKey = when {
-                filter.startsWith("path=") -> slug
+                filter.startsWith("limit=") -> slug
                 filter.contains("sort=") -> "browse&$filter"
                 else -> "browse&$filter&sort=latest"
             }
@@ -154,8 +154,8 @@ class IdlixProvider : MainAPI() {
                 .put("sorts", sortsArray),
         )
         catalogues.forEach { (slug, v) ->
-            // Katalog Trending (path=) dan 5 network utama (network=) hanya tampil di beranda.
-            if (v.second.startsWith("path=") || v.second.startsWith("network=")) return@forEach
+            // Katalog Trending (limit=) dan 5 network utama (network=) hanya tampil di beranda.
+            if (v.second.startsWith("limit=") || v.second.startsWith("network=")) return@forEach
             categories.put(
                 JSONObject()
                     .put("id", slug)
@@ -193,7 +193,7 @@ class IdlixProvider : MainAPI() {
             }
             else -> {
                 catalogues.firstOrNull { it.first == categoryId }?.second?.second
-                    ?.takeUnless { it.startsWith("path=") || it.startsWith("network=") }
+                    ?.takeUnless { it.startsWith("limit=") || it.startsWith("network=") }
                     ?: throw ErrorLoadingException("Kategori tidak ditemukan: $categoryId")
             }
         }
@@ -236,15 +236,11 @@ class IdlixProvider : MainAPI() {
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val dataKey = request.data
         val rawPath = catalogues.firstOrNull { it.first == dataKey }?.second?.second
-            ?.takeIf { it.startsWith("path=") }
-            ?: dataKey.takeIf { it.startsWith("path=") }
+            ?.takeIf { it.startsWith("limit=") }
+            ?: dataKey.takeIf { it.startsWith("limit=") }
         if (rawPath != null) {
             if (page > 1) return newHomePageResponse(HomePageList(request.name, emptyList()), false)
-            val raw = rawPath.removePrefix("path=")
-            val apiPath = raw.substringBefore("&")
-            val queryParams = raw.substringAfter("&", "")
-            val path = "/$apiPath" + if (queryParams.isNotBlank()) "?$queryParams" else ""
-            val o = json(path)
+            val o = json("/api/trending/top?$rawPath")
             val arr = if (o.isArray) o else (o.get("data") ?: o.get("items") ?: o.get("results"))
             val items = arr?.mapNotNull { card(it, if (it.text("contentType") == "movie") "movie" else "series") }
                 ?.distinctBy { it.url } ?: emptyList()
