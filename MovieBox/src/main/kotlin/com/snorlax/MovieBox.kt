@@ -25,19 +25,19 @@ class MovieBox : MainAPI() {
     private var bearerToken: String? = null
 
     // "rank:<id>" = a curated ranking list from the site's home page.
-    // "filter:<tabId>|<country>|<genre>|<sort>|<year>|<subjectTypes>" = the site's category filter
-    // (tabId 2 = movies, 5 = series). Note: API currently only returns items for sort "Hottest"/"ForYou".
+    // "filter:<channelId>|<classify>|<country>|<genre>|<sort>|<year>|<subjectTypes>" = the site's category filter
+    // (channelId 1 = movies, 2 = series, 1006 = anime/animation).
     // Year "now" = the current year.
     override val mainPage = mainPageOf(
         "rank:872031290915189720" to "Trending",
         "rank:4019055174353407000" to "Baru Ditambahkan",
-        "filter:5|Korea|Drama|Hottest|All|2" to "Drakor Terbaru",
-        "filter:5|China|Drama|Hottest|All|2" to "Drachin Terbaru",
-        "filter:5|Indonesia|Drama|Hottest|All|2" to "Series Indonesia Terbaru",
-        "filter:5|United States|Drama|Hottest|All|1,2" to "Western Terbaru",
-        "filter:5|All|Anime|Hottest|All|1,2" to "Anime Terbaru",
-        "filter:2|All|All|Hottest|now|1" to "Film Populer Tahun Ini",
-        "filter:2|Indonesia|All|Hottest|All|1" to "Film Indonesia",
+        "filter:2|Original Audio|Korea|Drama|Latest|All|2" to "Drakor Terbaru",
+        "filter:2|Original Audio|China|Drama|Latest|All|2" to "Drachin Terbaru",
+        "filter:2|Original Audio|Indonesia|Drama|Latest|All|2" to "Series Indonesia Terbaru",
+        "filter:2|Original Audio|United States|Drama|Latest|All|1,2" to "Western Terbaru",
+        "filter:1006|Original Audio|All|All|Latest|All|1,2" to "Anime Terbaru",
+        "filter:1|Original Audio|All|All|Hottest|now|1" to "Film Populer Tahun Ini",
+        "filter:1|Original Audio|Indonesia|All|Hottest|All|1" to "Film Indonesia",
         "rank:4380734070238626200" to "K-Drama: New Release",
         "rank:5283462032510044280" to "Trending Drama Indonesia",
         "rank:6528093688173053896" to "Trending Film Indonesia",
@@ -286,11 +286,16 @@ class MovieBox : MainAPI() {
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val subjects = if (request.data.startsWith("filter:")) {
             val f = request.data.removePrefix("filter:").split("|")
-            val (tabId, country, genre, sort, yearRaw) = f
-            val types = f.getOrElse(5) { "1,2" }
+            val channelId = f[0]
+            val classify = f[1]
+            val country = f[2]
+            val genre = f[3]
+            val sort = f[4]
+            val yearRaw = f[5]
+            val types = f.getOrElse(6) { "1,2" }
             val year = if (yearRaw == "now") java.util.Calendar.getInstance().get(java.util.Calendar.YEAR).toString() else yearRaw
             val allowed = types.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
-            val body = """{"tabId":$tabId,"classify":"All","country":"$country","genre":"$genre","sort":"$sort","year":"$year","page":$page,"perPage":24}"""
+            val body = """{"channelId":$channelId,"classify":"$classify","country":"$country","genre":"$genre","sort":"$sort","year":"$year","payType":"All","page":$page,"perPage":24}"""
             toSubjectList(apiPost("/wefeed-h5api-bff/subject/filter", body))
                 .filter { toInt(it["subjectType"]) in allowed }
         } else {
