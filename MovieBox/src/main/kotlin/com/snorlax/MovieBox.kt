@@ -48,25 +48,78 @@ class MovieBox : MainAPI() {
         "rank:5848753831881965888" to "Horor Indonesia",
     )
 
-    private val animeSorts = listOf(
-        "ForYou" to "ForYou",
-        "Hottest" to "Hottest",
+    private val filterSorts = listOf(
         "Latest" to "Latest",
+        "Hottest" to "Hottest",
+        "ForYou" to "ForYou",
     )
 
-    private val animeCountries = listOf(
-        "All" to "All",
-        "United States" to "United States",
-        "United Kingdom" to "United Kingdom",
-        "France" to "France",
-        "Japan" to "Japan",
-        "China" to "China",
-        "Korea" to "Korea",
+    private val filterGenres = listOf(
+        "Action" to "Action",
+        "Adventure" to "Adventure",
+        "Animation" to "Animation",
+        "Biography" to "Biography",
+        "Comedy" to "Comedy",
+        "Crime" to "Crime",
+        "Documentary" to "Documentary",
+        "Drama" to "Drama",
+        "Family" to "Family",
+        "Fantasy" to "Fantasy",
+        "Film-Noir" to "Film-Noir",
+        "Game-Show" to "Game-Show",
+        "History" to "History",
+        "Horror" to "Horror",
+        "Music" to "Music",
+        "Musical" to "Musical",
+        "Mystery" to "Mystery",
+        "News" to "News",
+        "Reality-TV" to "Reality-TV",
+        "Romance" to "Romance",
+        "Sci-Fi" to "Sci-Fi",
+        "Short" to "Short",
+        "Sport" to "Sport",
+        "Talk-Show" to "Talk-Show",
+        "Thriller" to "Thriller",
+        "War" to "War",
+        "Western" to "Western",
         "Other" to "Other",
     )
 
-    private val animeYears = listOf(
-        "All" to "All",
+    private val filterCountries = listOf(
+        "United States" to "United States",
+        "United Kingdom" to "United Kingdom",
+        "Korea" to "Korea",
+        "Japan" to "Japan",
+        "Bangladesh" to "Bangladesh",
+        "China" to "China",
+        "Egypt" to "Egypt",
+        "France" to "France",
+        "Germany" to "Germany",
+        "India" to "India",
+        "Indonesia" to "Indonesia",
+        "Iraq" to "Iraq",
+        "Italy" to "Italy",
+        "Ivory Coast" to "Ivory Coast",
+        "Kenya" to "Kenya",
+        "Lebanon" to "Lebanon",
+        "Mexico" to "Mexico",
+        "Morocco" to "Morocco",
+        "Nigeria" to "Nigeria",
+        "Pakistan" to "Pakistan",
+        "Philippines" to "Philippines",
+        "Russia" to "Russia",
+        "Saudi Arabia" to "Saudi Arabia",
+        "South Africa" to "South Africa",
+        "Spain" to "Spain",
+        "Syria" to "Syria",
+        "Thailand" to "Thailand",
+        "Malaysia" to "Malaysia",
+        "Turkey" to "Turkey",
+        "Other" to "Other",
+    )
+
+    private val filterYears = listOf(
+        "2027" to "2027",
         "2026" to "2026",
         "2025" to "2025",
         "2024" to "2024",
@@ -81,11 +134,24 @@ class MovieBox : MainAPI() {
         "Other" to "Other",
     )
 
-    private val animeLanguages = listOf(
-        "All" to "All",
+    private val filterLanguages = listOf(
         "Original Audio" to "Original Audio",
         "Indonesian dub" to "Indonesian dub",
         "English dub" to "English dub",
+    )
+
+    private val animeCountries = listOf(
+        "United States" to "United States",
+        "United Kingdom" to "United Kingdom",
+        "France" to "France",
+        "Japan" to "Japan",
+        "China" to "China",
+        "Korea" to "Korea",
+        "Other" to "Other",
+    )
+
+    private val animeLanguages = listOf(
+        "Original Audio" to "Original Audio",
     )
 
     /**
@@ -99,7 +165,42 @@ class MovieBox : MainAPI() {
                 put(JSONObject().put("value", id).put("label", label))
             }
         }
+        fun mediaCategory(id: String, name: String) = JSONObject()
+            .put("id", id)
+            .put("name", name)
+            .put(
+                "filters",
+                JSONArray()
+                    .put(
+                        JSONObject()
+                            .put("key", "genre")
+                            .put("name", "Genre")
+                            .put("options", buildOptions(filterGenres))
+                    )
+                    .put(
+                        JSONObject()
+                            .put("key", "country")
+                            .put("name", "Country")
+                            .put("options", buildOptions(filterCountries))
+                    )
+                    .put(
+                        JSONObject()
+                            .put("key", "year")
+                            .put("name", "Year")
+                            .put("options", buildOptions(filterYears))
+                    )
+                    .put(
+                        JSONObject()
+                            .put("key", "classify")
+                            .put("name", "Language")
+                            .put("options", buildOptions(filterLanguages))
+                    )
+            )
+            .put("sorts", buildOptions(filterSorts))
+
         val categories = JSONArray()
+        categories.put(mediaCategory("movies", "Movies"))
+        categories.put(mediaCategory("series", "Series"))
         categories.put(
             JSONObject()
                 .put("id", "anime")
@@ -117,7 +218,7 @@ class MovieBox : MainAPI() {
                             JSONObject()
                                 .put("key", "year")
                                 .put("name", "Year")
-                                .put("options", buildOptions(animeYears))
+                                .put("options", buildOptions(filterYears))
                         )
                         .put(
                             JSONObject()
@@ -126,7 +227,7 @@ class MovieBox : MainAPI() {
                                 .put("options", buildOptions(animeLanguages))
                         )
                 )
-                .put("sorts", buildOptions(animeSorts))
+                .put("sorts", buildOptions(filterSorts))
         )
         return categories.toString()
     }
@@ -149,10 +250,20 @@ class MovieBox : MainAPI() {
         val chosen = parseChosenFilters(filtersJson)
         val currentPage = page.coerceAtLeast(1)
         val raw = when (categoryId) {
+            "movies", "series" -> {
+                val channelId = if (categoryId == "movies") 1 else 2
+                val sort = chosen["sort"]?.takeIf { s -> filterSorts.any { it.first == s } } ?: "Latest"
+                val genre = chosen["genre"]?.takeIf { g -> filterGenres.any { it.first == g } } ?: "All"
+                val country = chosen["country"]?.takeIf { c -> filterCountries.any { it.first == c } } ?: "All"
+                val year = chosen["year"]?.takeIf { y -> filterYears.any { it.first == y } } ?: "All"
+                val classify = chosen["classify"]?.takeIf { l -> filterLanguages.any { it.first == l } } ?: "All"
+                val body = """{"channelId":$channelId,"classify":"$classify","country":"$country","genre":"$genre","sort":"$sort","year":"$year","payType":"All","page":$currentPage,"perPage":24}"""
+                apiPost("/wefeed-h5api-bff/subject/filter", body)
+            }
             "anime" -> {
-                val sort = chosen["sort"]?.takeIf { s -> animeSorts.any { it.first == s } } ?: "ForYou"
+                val sort = chosen["sort"]?.takeIf { s -> filterSorts.any { it.first == s } } ?: "Latest"
                 val country = chosen["country"]?.takeIf { c -> animeCountries.any { it.first == c } } ?: "All"
-                val year = chosen["year"]?.takeIf { y -> animeYears.any { it.first == y } } ?: "All"
+                val year = chosen["year"]?.takeIf { y -> filterYears.any { it.first == y } } ?: "All"
                 val classify = chosen["classify"]?.takeIf { l -> animeLanguages.any { it.first == l } } ?: "All"
                 val body = """{"channelId":1006,"classify":"$classify","country":"$country","genre":"All","sort":"$sort","year":"$year","payType":"All","page":$currentPage,"perPage":24}"""
                 apiPost("/wefeed-h5api-bff/subject/filter", body)
