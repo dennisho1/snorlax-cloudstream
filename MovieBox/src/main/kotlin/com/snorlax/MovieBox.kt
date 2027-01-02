@@ -48,36 +48,45 @@ class MovieBox : MainAPI() {
         "rank:5848753831881965888" to "Horor Indonesia",
     )
 
-    private val trendingSeries = listOf(
-        "4380734070238626200" to "K-Drama",
-        "5283462032510044280" to "Indo Drama",
-        "8624142774394406504" to "C-Drama",
-        "8617025562613270856" to "Anime",
-        "1164329479448281992" to "Thai-Drama",
-        "5307082080063488480" to "Western",
-        "5720220657917522824" to "Reality",
-        "4133256925603588432" to "J-Drama",
-        "1458805601336804584" to "Malay Drama",
-        "9074502099328815672" to "Romance",
-        "356843563721936608" to "Action",
-        "6110262456431923480" to "Mystery",
+    private val animeSorts = listOf(
+        "ForYou" to "ForYou",
+        "Hottest" to "Hottest",
+        "Latest" to "Latest",
     )
 
-    private val trendingMovies = listOf(
-        "6528093688173053896" to "Indonesia",
-        "997144265920760504" to "Hollywood",
-        "4230655749032234008" to "Other Asian",
-        "7132534597631837112" to "Animation",
-        "5848753831881965888" to "Horror",
-        "2117365787374534736" to "Malaysia",
-        "5863917898430924656" to "Action",
-        "7267828779190834440" to "Romance",
-        "3770510954220470720" to "Family",
-        "115536228191297832" to "Global Horror",
+    private val animeCountries = listOf(
+        "All" to "All",
+        "United States" to "United States",
+        "United Kingdom" to "United Kingdom",
+        "France" to "France",
+        "Japan" to "Japan",
+        "China" to "China",
+        "Korea" to "Korea",
+        "Other" to "Other",
     )
 
-    private val defaultTrendingSeriesId = "4809349160627587984"
-    private val defaultTrendingMoviesId = "8821254238245470240"
+    private val animeYears = listOf(
+        "All" to "All",
+        "2026" to "2026",
+        "2025" to "2025",
+        "2024" to "2024",
+        "2023" to "2023",
+        "2022" to "2022",
+        "2021" to "2021",
+        "2020" to "2020",
+        "2010s" to "2010s",
+        "2000s" to "2000s",
+        "1990s" to "1990s",
+        "1980s" to "1980s",
+        "Other" to "Other",
+    )
+
+    private val animeLanguages = listOf(
+        "All" to "All",
+        "Original Audio" to "Original Audio",
+        "Indonesian dub" to "Indonesian dub",
+        "English dub" to "English dub",
+    )
 
     /**
      * Kontrak kategori untuk aplikasi klien yang mendukung `cs3engine.categories`
@@ -93,33 +102,31 @@ class MovieBox : MainAPI() {
         val categories = JSONArray()
         categories.put(
             JSONObject()
-                .put("id", "trending-series")
-                .put("name", "Trending Series")
+                .put("id", "anime")
+                .put("name", "Anime")
                 .put(
                     "filters",
-                    JSONArray().put(
-                        JSONObject()
-                            .put("key", "ranking")
-                            .put("name", "Kategori")
-                            .put("options", buildOptions(trendingSeries))
-                    )
+                    JSONArray()
+                        .put(
+                            JSONObject()
+                                .put("key", "country")
+                                .put("name", "Country")
+                                .put("options", buildOptions(animeCountries))
+                        )
+                        .put(
+                            JSONObject()
+                                .put("key", "year")
+                                .put("name", "Year")
+                                .put("options", buildOptions(animeYears))
+                        )
+                        .put(
+                            JSONObject()
+                                .put("key", "classify")
+                                .put("name", "Language")
+                                .put("options", buildOptions(animeLanguages))
+                        )
                 )
-                .put("sorts", JSONArray())
-        )
-        categories.put(
-            JSONObject()
-                .put("id", "trending-movies")
-                .put("name", "Trending Movie")
-                .put(
-                    "filters",
-                    JSONArray().put(
-                        JSONObject()
-                            .put("key", "ranking")
-                            .put("name", "Kategori")
-                            .put("options", buildOptions(trendingMovies))
-                    )
-                )
-                .put("sorts", JSONArray())
+                .put("sorts", buildOptions(animeSorts))
         )
         return categories.toString()
     }
@@ -139,17 +146,19 @@ class MovieBox : MainAPI() {
             val items = if (page <= 1) search(trimmedQuery) else emptyList()
             return@runBlocking newSearchResponseList(items.distinctBy { it.url }, false)
         }
-        val (list, defaultId) = when (categoryId) {
-            "trending-series" -> trendingSeries to defaultTrendingSeriesId
-            "trending-movies" -> trendingMovies to defaultTrendingMoviesId
+        val chosen = parseChosenFilters(filtersJson)
+        val currentPage = page.coerceAtLeast(1)
+        val raw = when (categoryId) {
+            "anime" -> {
+                val sort = chosen["sort"]?.takeIf { s -> animeSorts.any { it.first == s } } ?: "ForYou"
+                val country = chosen["country"]?.takeIf { c -> animeCountries.any { it.first == c } } ?: "All"
+                val year = chosen["year"]?.takeIf { y -> animeYears.any { it.first == y } } ?: "All"
+                val classify = chosen["classify"]?.takeIf { l -> animeLanguages.any { it.first == l } } ?: "All"
+                val body = """{"channelId":1006,"classify":"$classify","country":"$country","genre":"All","sort":"$sort","year":"$year","payType":"All","page":$currentPage,"perPage":24}"""
+                apiPost("/wefeed-h5api-bff/subject/filter", body)
+            }
             else -> throw ErrorLoadingException("Kategori tidak ditemukan: $categoryId")
         }
-        val chosen = parseChosenFilters(filtersJson)
-        val rankingId = chosen["ranking"]
-            ?.takeIf { id -> list.any { it.first == id } }
-            ?: defaultId
-        val currentPage = page.coerceAtLeast(1)
-        val raw = apiGetWithToken("/wefeed-h5api-bff/ranking-list/content?id=$rankingId&page=$currentPage&perPage=24")
         val items = toSubjectList(raw)
             .mapNotNull { toSearchResponseFromSubject(it) }
             .distinctBy { it.url }
