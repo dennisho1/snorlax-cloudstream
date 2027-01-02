@@ -13,7 +13,7 @@ import java.security.MessageDigest
 
 class MovieBox : MainAPI() {
     override var mainUrl = "https://themoviebox.org"
-    private val apiBase = "https://h5-api.aoneroom.com"
+    private val apiBase = "https://api4sg.aoneroom.com"
     private val playApiBase = "https://h5.aoneroom.com"
 
     override var name = "MovieBox"
