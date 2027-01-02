@@ -1,5 +1,6 @@
 {
     "name": "Snorlax CloudStream",
+	"iconUrl": "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/main/.github/assets/icons/Snorlax.png",
     "description": "CloudStream 3 extensions untuk situs streaming Indonesia",
     "manifestVersion": 1,
     "pluginLists": [
