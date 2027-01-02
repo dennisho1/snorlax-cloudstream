@@ -1,0 +1,70 @@
+[
+    {
+        "iconUrl": "https://raw.githubusercontent.com/dennisho1/boba-cloudstream/main/.github/assets/icons/Idlix.png",
+        "fileHash": "sha256-5c0c40dee98f7a7f2c353ef365265244d88b9f6dd4c1d727dc292ce8014ba032",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/dennisho1/snorlax-cloudstream",
+        "fileSize": 42143,
+        "status": 1,
+        "language": "id",
+        "authors": [
+            "Snorlax CloudStream"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "AsianDrama",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "IDLIX",
+        "description": "Film, serial TV, drakor, & anime subtitle Indonesia dari https://z4.idlixku.com (IDLIX)",
+        "url": "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/builds/IDLIX.cs3",
+        "name": "IDLIX"
+    },
+    {
+        "iconUrl": "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/main/.github/assets/icons/MovieBox.png",
+        "fileHash": "sha256-75ea4b57d7534ce7de79b1038692aa0911f1c3816f68d82928ef3cb0f97325ba",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/dennisho1/snorlax-cloudstream",
+        "fileSize": 53472,
+        "status": 1,
+        "language": "id",
+        "authors": [
+            "Snorlax CloudStream"
+        ],
+        "tvTypes": [
+            "Anime",
+            "Movie",
+            "TvSeries",
+            "Others"
+        ],
+        "version": 1,
+        "internalName": "MovieBox",
+        "description": "Film, serial TV, & drama Indonesia/Korea cepat (360p/480p/1080p MP4 penuh dari https://themoviebox.org (MovieBox)",
+        "url": "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/builds/MovieBox.cs3",
+        "name": "MovieBox"
+    },
+    {
+        "iconUrl": "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/main/.github/assets/icons/Sokuja.png",
+        "fileHash": "sha256-fd1bd9254850f67cc20cd9779f5956eea5ebde5b6703835f64e0b75013725f05",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/dennisho1/snorlax-cloudstream",
+        "fileSize": 25358,
+        "status": 1,
+        "language": "id",
+        "authors": [
+            "Snorlax CloudStream"
+        ],
+        "tvTypes": [
+            "Anime",
+            "AnimeMovie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "Sokuja",
+        "description": "Streaming anime subtitle Indonesia dari https://x7.sokuja.uk (Sokuja).",
+        "url": "https://raw.githubusercontent.com/dennisho1/snorlax-cloudstream/builds/Sokuja.cs3",
+        "name": "Sokuja"
+    }
+]
